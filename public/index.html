@@ -1,21 +1,254 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="robots" content="noindex">
-<title>F2P Task Guide — retired</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Polaron War Strongholds (Armadas) Guide</title>
 <style>
-  html,body{margin:0;background:#050507;color:#e8e6e1;font-family:ui-monospace,monospace;}
-  main{max-width:520px;margin:15vh auto 0;padding:0 20px;text-align:center;}
-  p{color:#9a9aa4;font-size:13px;line-height:1.6;}
-  a{color:#f2a93b;}
+body{margin:0;font-family:system-ui,sans-serif;background:#0d1117;color:#e6edf3;line-height:1.4}
+main{max-width:640px;margin:auto;padding:16px 16px 80px}
+h1{font-size:1.3rem;margin:0 0 4px}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+select,input,textarea,button{font:inherit;border-radius:8px;border:1px solid #30363d;background:#161b22;color:inherit;padding:8px}
+button{cursor:pointer}
+h2{font-size:1.1rem;background:#1f6feb;padding:10px 12px;border-radius:8px;margin:24px 0 12px}
+.note{color:#8b949e;margin:0 0 12px}
+.txt{margin:0 0 12px;font-size:1.05rem}
+figure{margin:12px 0}
+figure img{display:block;width:100%;border-radius:8px;border:1px solid #30363d}
+figcaption{margin-top:6px;font-weight:600}
+.ok{color:#3fb950}.no{color:#f85149}
+.blk{position:relative}
+.edit .blk{outline:1px dashed #30363d;padding:4px;border-radius:8px;margin-bottom:6px}
+.tools{display:none;gap:6px;margin:4px 0;flex-wrap:wrap}
+.edit .tools{display:flex}
+.tools button,.add{padding:6px 10px}
+.add{display:none;width:100%;margin:4px 0;border-style:dashed;color:#58a6ff}
+.edit .add{display:block}
+.del.arm{background:#da3633}
+.bar{position:fixed;left:0;right:0;bottom:0;background:#161b22;border-top:1px solid #30363d;padding:10px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.bar button.pri{background:#238636}
+dialog{background:#161b22;color:#e6edf3;border:1px solid #30363d;border-radius:12px;width:min(92vw,520px);padding:16px}
+dialog::backdrop{background:#000a}
+dialog label{display:block;margin:10px 0 4px;font-weight:600}
+dialog input,dialog textarea,dialog select{width:100%;box-sizing:border-box}
+dialog textarea{min-height:110px}
+.row{display:flex;gap:8px;margin-top:14px;justify-content:flex-end}
+.err{color:#f85149;margin-top:8px;min-height:1em}
+.hint{color:#8b949e;font-size:.85rem}
+.h{border-bottom:1px solid #30363d;padding:8px 0;display:flex;justify-content:space-between;gap:8px;align-items:center;font-size:.9rem}
+#prev{max-width:100%;border-radius:8px;margin-top:8px}
 </style>
 </head>
 <body>
-<main>
-  <h1>F2P Task Guide has been retired</h1>
-  <p>Try <a href="https://stfc.phd/resources">stfc.phd/resources</a> instead.</p>
+<main id="m">
+<div class="top"><h1>Polaron War Strongholds (Armadas)</h1><select id="lang" aria-label="Language"><option value="en">English</option><option value="fr">Français</option><option value="de">Deutsch</option><option value="es">Español</option><option value="it">Italiano</option><option value="pt">Português</option><option value="nl">Nederlands</option><option value="pl">Polski</option><option value="sv">Svenska</option><option value="da">Dansk</option><option value="nb">Norsk</option><option value="fi">Suomi</option><option value="cs">Čeština</option><option value="ro">Română</option><option value="el">Ελληνικά</option><option value="hu">Magyar</option></select></div>
+<div id="out"><p class="note">Loading…</p></div>
 </main>
+<div class="bar"><button id="login">Edit this guide</button></div>
+
+<dialog id="dl"><form method="dialog" id="fl">
+<label>Your name</label><input id="nm" maxlength="40" autocomplete="off">
+<label>Edit code</label><input id="cd" type="password" autocomplete="off">
+<div class="err" id="le"></div>
+<div class="row"><button type="button" id="lc">Cancel</button><button class="pri" id="lg" style="background:#238636">Log in</button></div>
+</form></dialog>
+
+<dialog id="de"><form method="dialog" id="fe">
+<div id="kw"><label>Type</label><select id="kd"><option value="text">Text</option><option value="title">Title</option><option value="note">Small grey note</option><option value="image">Screenshot</option></select></div>
+<div id="iw"><label>Screenshot</label><input id="fi" type="file" accept="image/*"><img id="prev" alt="" hidden></div>
+<label id="bl">Text</label><textarea id="bd" maxlength="2000"></textarea>
+<div class="hint">**bold** &nbsp; ++green++ &nbsp; !!red!!</div>
+<div class="err" id="ee"></div>
+<div class="row"><button type="button" id="ec">Cancel</button><button id="es" style="background:#238636">Save</button></div>
+</form></dialog>
+
+<dialog id="dh"><div id="hl"></div><div class="row"><button id="hc" type="button">Close</button></div></dialog>
+
+<script>
+const API="https://trtoufbaducqzjcmxomy.supabase.co/rest/v1",KEY="sb_publishable_rLss6KHmLeVlNpcKZoIYrA_leyNn4af";
+const D={"en": {"sub": "Guide: what to do before and during the event", "s1h": "Step 1: Max the Vulcan Ka'athyra artifact", "s1a": "Tap the Artifact building.", "s1b": "Find Vulcan Ka'athyra.<br>Green <b class=ok>MAX</b> bar and <b>Lvl 12</b>: maxed.<br>Anything else: <b class=no>not maxed, upgrade it before the event</b>.", "s2h": "Step 2: Increase your buff", "s2a": "Defeat hostiles no more than 5 levels below your Ops level, in the systems named on each event.", "sys": "{n} systems", "s3h": "Step 3: Find the hostiles", "s3r": "Yellow ring = Stronghold system.", "s3a": "Open the galaxy map.", "s3b": "Go to the systems for your faction.", "s3c": "Defeat hostiles in the systems marked with a skull, next to the Stronghold.", "sh": "Stronghold is {n}.", "hit": "Hit {l}.", "hr": "Hit the Vor'thak systems with a skull (Primus, Secundus, Quartus shown).", "s4h": "Step 4: Check your buff", "s4a": "Open ship management.", "s4b": "Look top right of your ship's name bar for the green buff icon (yellow ring).", "s4c": "Green icon: buff active. You can have 4 or 5 buffs.<br><b class=no>No green icon: no buff</b>. Go back to Step 3."}, "fr": {"sub": "Guide : que faire avant et pendant l'événement", "s1h": "Étape 1 : Maximisez l'artefact Vulcan Ka'athyra", "s1a": "Appuyez sur le bâtiment des artefacts.", "s1b": "Trouvez Vulcan Ka'athyra.<br>Barre verte <b class=ok>MAX</b> et <b>Niv 12</b> : au maximum.<br>Autre chose : <b class=no>pas au maximum, améliorez-le avant l'événement</b>.", "s2h": "Étape 2 : Augmentez votre bonus", "s2a": "Battez les hostiles à 5 niveaux maximum en dessous de votre niveau Ops, dans les systèmes indiqués sur chaque événement.", "sys": "systèmes {n}", "s3h": "Étape 3 : Trouvez les hostiles", "s3r": "Cercle jaune = système de la Stronghold.", "s3a": "Ouvrez la carte de la galaxie.", "s3b": "Allez dans les systèmes de votre faction.", "s3c": "Battez les hostiles dans les systèmes marqués d'un crâne, à côté de la Stronghold.", "sh": "La Stronghold est {n}.", "hit": "Attaquez {l}.", "hr": "Attaquez les systèmes Vor'thak marqués d'un crâne (Primus, Secundus, Quartus affichés).", "s4h": "Étape 4 : Vérifiez votre bonus", "s4a": "Ouvrez la gestion des vaisseaux.", "s4b": "Regardez en haut à droite de la barre du nom de votre vaisseau : l'icône verte du bonus (cercle jaune).", "s4c": "Icône verte : bonus actif. Vous pouvez avoir 4 ou 5 bonus.<br><b class=no>Pas d'icône verte : pas de bonus</b>. Retournez à l'étape 3."}, "de": {"sub": "Anleitung: was vor und während des Events zu tun ist", "s1h": "Schritt 1: Maximiere das Artefakt Vulcan Ka'athyra", "s1a": "Tippe auf das Artefakt-Gebäude.", "s1b": "Finde Vulcan Ka'athyra.<br>Grüne <b class=ok>MAX</b>-Leiste und <b>Lvl 12</b>: maximiert.<br>Alles andere: <b class=no>nicht maximiert, vor dem Event verbessern</b>.", "s2h": "Schritt 2: Erhöhe deinen Buff", "s2a": "Besiege Feinde, die höchstens 5 Stufen unter deinem Ops-Level liegen, in den Systemen, die bei jedem Event genannt werden.", "sys": "{n}-Systeme", "s3h": "Schritt 3: Finde die Feinde", "s3r": "Gelber Ring = Stronghold-System.", "s3a": "Öffne die Galaxiekarte.", "s3b": "Fliege zu den Systemen deiner Fraktion.", "s3c": "Besiege Feinde in den Systemen mit Totenkopf neben der Stronghold.", "sh": "Die Stronghold ist {n}.", "hit": "Greife an: {l}.", "hr": "Greife die Vor'thak-Systeme mit Totenkopf an (Primus, Secundus, Quartus gezeigt).", "s4h": "Schritt 4: Prüfe deinen Buff", "s4a": "Öffne die Schiffsverwaltung.", "s4b": "Suche oben rechts in der Namensleiste deines Schiffs nach dem grünen Buff-Symbol (gelber Ring).", "s4c": "Grünes Symbol: Buff aktiv. Du kannst 4 oder 5 Buffs haben.<br><b class=no>Kein grünes Symbol: kein Buff</b>. Zurück zu Schritt 3."}, "es": {"sub": "Guía: qué hacer antes y durante el evento", "s1h": "Paso 1: Sube al máximo el artefacto Vulcan Ka'athyra", "s1a": "Toca el edificio de artefactos.", "s1b": "Busca Vulcan Ka'athyra.<br>Barra verde <b class=ok>MAX</b> y <b>Nv 12</b>: al máximo.<br>Cualquier otra cosa: <b class=no>no está al máximo, mejóralo antes del evento</b>.", "s2h": "Paso 2: Aumenta tu bonificación", "s2a": "Derrota a hostiles que estén como máximo 5 niveles por debajo de tu nivel de Ops, en los sistemas indicados en cada evento.", "sys": "sistemas {n}", "s3h": "Paso 3: Encuentra a los hostiles", "s3r": "Círculo amarillo = sistema de la Stronghold.", "s3a": "Abre el mapa de la galaxia.", "s3b": "Ve a los sistemas de tu facción.", "s3c": "Derrota a los hostiles en los sistemas marcados con una calavera, junto a la Stronghold.", "sh": "La Stronghold es {n}.", "hit": "Ataca {l}.", "hr": "Ataca los sistemas Vor'thak con calavera (se muestran Primus, Secundus, Quartus).", "s4h": "Paso 4: Comprueba tu bonificación", "s4a": "Abre la gestión de naves.", "s4b": "Mira arriba a la derecha de la barra con el nombre de tu nave: el icono verde de bonificación (círculo amarillo).", "s4c": "Icono verde: bonificación activa. Puedes tener 4 o 5 bonificaciones.<br><b class=no>Sin icono verde: sin bonificación</b>. Vuelve al paso 3."}, "it": {"sub": "Guida: cosa fare prima e durante l'evento", "s1h": "Passo 1: Porta al massimo l'artefatto Vulcan Ka'athyra", "s1a": "Tocca l'edificio degli artefatti.", "s1b": "Trova Vulcan Ka'athyra.<br>Barra verde <b class=ok>MAX</b> e <b>Liv 12</b>: al massimo.<br>Qualsiasi altra cosa: <b class=no>non al massimo, potenzialo prima dell'evento</b>.", "s2h": "Passo 2: Aumenta il tuo bonus", "s2a": "Sconfiggi ostili al massimo 5 livelli sotto il tuo livello Ops, nei sistemi indicati in ogni evento.", "sys": "sistemi {n}", "s3h": "Passo 3: Trova gli ostili", "s3r": "Cerchio giallo = sistema della Stronghold.", "s3a": "Apri la mappa della galassia.", "s3b": "Vai nei sistemi della tua fazione.", "s3c": "Sconfiggi gli ostili nei sistemi contrassegnati da un teschio, accanto alla Stronghold.", "sh": "La Stronghold è {n}.", "hit": "Attacca {l}.", "hr": "Attacca i sistemi Vor'thak con il teschio (mostrati Primus, Secundus, Quartus).", "s4h": "Passo 4: Controlla il tuo bonus", "s4a": "Apri la gestione delle navi.", "s4b": "Guarda in alto a destra della barra con il nome della nave: l'icona verde del bonus (cerchio giallo).", "s4c": "Icona verde: bonus attivo. Puoi avere 4 o 5 bonus.<br><b class=no>Nessuna icona verde: nessun bonus</b>. Torna al passo 3."}, "pt": {"sub": "Guia: o que fazer antes e durante o evento", "s1h": "Passo 1: Maximize o artefacto Vulcan Ka'athyra", "s1a": "Toque no edifício dos artefactos.", "s1b": "Encontre Vulcan Ka'athyra.<br>Barra verde <b class=ok>MAX</b> e <b>Nv 12</b>: no máximo.<br>Qualquer outra coisa: <b class=no>não está no máximo, melhore-o antes do evento</b>.", "s2h": "Passo 2: Aumente o seu bónus", "s2a": "Derrote hostis até 5 níveis abaixo do seu nível de Ops, nos sistemas indicados em cada evento.", "sys": "sistemas {n}", "s3h": "Passo 3: Encontre os hostis", "s3r": "Círculo amarelo = sistema da Stronghold.", "s3a": "Abra o mapa da galáxia.", "s3b": "Vá aos sistemas da sua fação.", "s3c": "Derrote os hostis nos sistemas marcados com uma caveira, junto à Stronghold.", "sh": "A Stronghold é {n}.", "hit": "Ataque {l}.", "hr": "Ataque os sistemas Vor'thak com caveira (Primus, Secundus, Quartus mostrados).", "s4h": "Passo 4: Verifique o seu bónus", "s4a": "Abra a gestão de naves.", "s4b": "Veja no canto superior direito da barra com o nome da nave: o ícone verde do bónus (círculo amarelo).", "s4c": "Ícone verde: bónus ativo. Pode ter 4 ou 5 bónus.<br><b class=no>Sem ícone verde: sem bónus</b>. Volte ao passo 3."}, "nl": {"sub": "Gids: wat te doen voor en tijdens het evenement", "s1h": "Stap 1: Maximaliseer het artefact Vulcan Ka'athyra", "s1a": "Tik op het artefactgebouw.", "s1b": "Zoek Vulcan Ka'athyra.<br>Groene <b class=ok>MAX</b>-balk en <b>Lvl 12</b>: maximaal.<br>Iets anders: <b class=no>niet maximaal, verbeter het voor het evenement</b>.", "s2h": "Stap 2: Verhoog je buff", "s2a": "Versla vijanden die maximaal 5 niveaus onder je Ops-niveau zitten, in de systemen die bij elk evenement staan.", "sys": "{n}-systemen", "s3h": "Stap 3: Vind de vijanden", "s3r": "Gele cirkel = Stronghold-systeem.", "s3a": "Open de sterrenkaart.", "s3b": "Ga naar de systemen van je factie.", "s3c": "Versla vijanden in de systemen met een doodskop, naast de Stronghold.", "sh": "De Stronghold is {n}.", "hit": "Val aan: {l}.", "hr": "Val de Vor'thak-systemen met een doodskop aan (Primus, Secundus, Quartus getoond).", "s4h": "Stap 4: Controleer je buff", "s4a": "Open het scheepsbeheer.", "s4b": "Kijk rechtsboven in de naambalk van je schip naar het groene buff-icoon (gele cirkel).", "s4c": "Groen icoon: buff actief. Je kunt 4 of 5 buffs hebben.<br><b class=no>Geen groen icoon: geen buff</b>. Ga terug naar stap 3."}, "pl": {"sub": "Poradnik: co zrobić przed wydarzeniem i w jego trakcie", "s1h": "Krok 1: Maksymalnie ulepsz artefakt Vulcan Ka'athyra", "s1a": "Dotknij budynku artefaktów.", "s1b": "Znajdź Vulcan Ka'athyra.<br>Zielony pasek <b class=ok>MAX</b> i <b>Poz. 12</b>: maksymalny.<br>Cokolwiek innego: <b class=no>nie jest maksymalny, ulepsz go przed wydarzeniem</b>.", "s2h": "Krok 2: Zwiększ swój bonus", "s2a": "Pokonuj wrogów co najwyżej 5 poziomów poniżej twojego poziomu Ops, w systemach wymienionych przy każdym wydarzeniu.", "sys": "systemy {n}", "s3h": "Krok 3: Znajdź wrogów", "s3r": "Żółte kółko = system Stronghold.", "s3a": "Otwórz mapę galaktyki.", "s3b": "Przejdź do systemów swojej frakcji.", "s3c": "Pokonuj wrogów w systemach oznaczonych czaszką, obok Stronghold.", "sh": "Stronghold to {n}.", "hit": "Atakuj: {l}.", "hr": "Atakuj systemy Vor'thak z czaszką (pokazano Primus, Secundus, Quartus).", "s4h": "Krok 4: Sprawdź swój bonus", "s4a": "Otwórz zarządzanie statkami.", "s4b": "Spójrz w prawy górny róg paska z nazwą statku: zielona ikona bonusu (żółte kółko).", "s4c": "Zielona ikona: bonus aktywny. Możesz mieć 4 lub 5 bonusów.<br><b class=no>Brak zielonej ikony: brak bonusu</b>. Wróć do kroku 3."}, "sv": {"sub": "Guide: vad du ska göra före och under eventet", "s1h": "Steg 1: Maxa artefakten Vulcan Ka'athyra", "s1a": "Tryck på artefaktbyggnaden.", "s1b": "Hitta Vulcan Ka'athyra.<br>Grön <b class=ok>MAX</b>-stapel och <b>Nivå 12</b>: maxad.<br>Allt annat: <b class=no>inte maxad, uppgradera den före eventet</b>.", "s2h": "Steg 2: Öka din buff", "s2a": "Besegra fiender som är högst 5 nivåer under din Ops-nivå, i systemen som anges vid varje event.", "sys": "{n}-system", "s3h": "Steg 3: Hitta fienderna", "s3r": "Gul ring = Stronghold-systemet.", "s3a": "Öppna galaxkartan.", "s3b": "Gå till systemen för din fraktion.", "s3c": "Besegra fiender i systemen markerade med en dödskalle, intill Stronghold.", "sh": "Stronghold är {n}.", "hit": "Attackera {l}.", "hr": "Attackera Vor'thak-systemen med dödskalle (Primus, Secundus, Quartus visas).", "s4h": "Steg 4: Kontrollera din buff", "s4a": "Öppna skeppshanteringen.", "s4b": "Titta uppe till höger i namnlisten på ditt skepp efter den gröna buff-ikonen (gul ring).", "s4c": "Grön ikon: buff aktiv. Du kan ha 4 eller 5 buffar.<br><b class=no>Ingen grön ikon: ingen buff</b>. Gå tillbaka till steg 3."}, "da": {"sub": "Guide: hvad du skal gøre før og under eventet", "s1h": "Trin 1: Maxe artefakten Vulcan Ka'athyra", "s1a": "Tryk på artefaktbygningen.", "s1b": "Find Vulcan Ka'athyra.<br>Grøn <b class=ok>MAX</b>-bjælke og <b>Lvl 12</b>: maxet.<br>Alt andet: <b class=no>ikke maxet, opgrader den før eventet</b>.", "s2h": "Trin 2: Øg din buff", "s2a": "Besejr fjender, der højst er 5 niveauer under dit Ops-niveau, i de systemer, der står ved hvert event.", "sys": "{n}-systemer", "s3h": "Trin 3: Find fjenderne", "s3r": "Gul ring = Stronghold-systemet.", "s3a": "Åbn galaksekortet.", "s3b": "Gå til systemerne for din fraktion.", "s3c": "Besejr fjender i systemerne markeret med en kranie, ved siden af Stronghold.", "sh": "Stronghold er {n}.", "hit": "Angrib {l}.", "hr": "Angrib Vor'thak-systemerne med kranie (Primus, Secundus, Quartus vist).", "s4h": "Trin 4: Tjek din buff", "s4a": "Åbn skibsstyring.", "s4b": "Se øverst til højre i dit skibs navnebjælke efter det grønne buff-ikon (gul ring).", "s4c": "Grønt ikon: buff aktiv. Du kan have 4 eller 5 buffs.<br><b class=no>Intet grønt ikon: ingen buff</b>. Gå tilbage til trin 3."}, "nb": {"sub": "Veiledning: hva du skal gjøre før og under eventet", "s1h": "Trinn 1: Maks ut artefaktet Vulcan Ka'athyra", "s1a": "Trykk på artefaktbygningen.", "s1b": "Finn Vulcan Ka'athyra.<br>Grønn <b class=ok>MAX</b>-linje og <b>Nivå 12</b>: maksimert.<br>Alt annet: <b class=no>ikke maksimert, oppgrader det før eventet</b>.", "s2h": "Trinn 2: Øk buffen din", "s2a": "Beseir fiender som er høyst 5 nivåer under Ops-nivået ditt, i systemene som er oppgitt ved hvert event.", "sys": "{n}-systemer", "s3h": "Trinn 3: Finn fiendene", "s3r": "Gul ring = Stronghold-systemet.", "s3a": "Åpne galaksekartet.", "s3b": "Gå til systemene for fraksjonen din.", "s3c": "Beseir fiender i systemene merket med en hodeskalle, ved siden av Stronghold.", "sh": "Stronghold er {n}.", "hit": "Angrip {l}.", "hr": "Angrip Vor'thak-systemene med hodeskalle (Primus, Secundus, Quartus vist).", "s4h": "Trinn 4: Sjekk buffen din", "s4a": "Åpne skipsadministrasjon.", "s4b": "Se øverst til høyre i navnelinjen til skipet ditt etter det grønne buff-ikonet (gul ring).", "s4c": "Grønt ikon: buff aktiv. Du kan ha 4 eller 5 buffer.<br><b class=no>Ikke noe grønt ikon: ingen buff</b>. Gå tilbake til trinn 3."}, "fi": {"sub": "Opas: mitä tehdä ennen tapahtumaa ja sen aikana", "s1h": "Vaihe 1: Maksimoi Vulcan Ka'athyra -artefakti", "s1a": "Napauta artefaktirakennusta.", "s1b": "Etsi Vulcan Ka'athyra.<br>Vihreä <b class=ok>MAX</b>-palkki ja <b>Taso 12</b>: maksimissa.<br>Mikä tahansa muu: <b class=no>ei maksimissa, päivitä se ennen tapahtumaa</b>.", "s2h": "Vaihe 2: Kasvata buffiasi", "s2a": "Kukista vihollisia, jotka ovat enintään 5 tasoa Ops-tasosi alapuolella, kunkin tapahtuman mainitsemissa järjestelmissä.", "sys": "{n}-järjestelmät", "s3h": "Vaihe 3: Etsi viholliset", "s3r": "Keltainen rengas = Stronghold-järjestelmä.", "s3a": "Avaa galaksikartta.", "s3b": "Mene oman ryhmittymäsi järjestelmiin.", "s3c": "Kukista vihollisia pääkallolla merkityissä järjestelmissä Strongholdin vieressä.", "sh": "Stronghold on {n}.", "hit": "Hyökkää: {l}.", "hr": "Hyökkää pääkallolla merkittyihin Vor'thak-järjestelmiin (näytetty Primus, Secundus, Quartus).", "s4h": "Vaihe 4: Tarkista buffisi", "s4a": "Avaa aluksen hallinta.", "s4b": "Katso aluksesi nimipalkin oikeaa yläkulmaa: vihreä buff-kuvake (keltainen rengas).", "s4c": "Vihreä kuvake: buff aktiivinen. Voit saada 4 tai 5 buffia.<br><b class=no>Ei vihreää kuvaketta: ei buffia</b>. Palaa vaiheeseen 3."}, "cs": {"sub": "Návod: co dělat před eventem a během něj", "s1h": "Krok 1: Vylepši artefakt Vulcan Ka'athyra na maximum", "s1a": "Klepni na budovu artefaktů.", "s1b": "Najdi Vulcan Ka'athyra.<br>Zelený pruh <b class=ok>MAX</b> a <b>Úr. 12</b>: na maximu.<br>Cokoli jiného: <b class=no>není na maximu, vylepši ho před eventem</b>.", "s2h": "Krok 2: Zvyš svůj buff", "s2a": "Poraz nepřátele, kteří jsou nejvýše o 5 úrovní pod tvou úrovní Ops, v systémech uvedených u každého eventu.", "sys": "systémy {n}", "s3h": "Krok 3: Najdi nepřátele", "s3r": "Žlutý kruh = systém Stronghold.", "s3a": "Otevři mapu galaxie.", "s3b": "Jdi do systémů své frakce.", "s3c": "Poraz nepřátele v systémech označených lebkou, vedle Stronghold.", "sh": "Stronghold je {n}.", "hit": "Zaútoč: {l}.", "hr": "Zaútoč na systémy Vor'thak s lebkou (zobrazeny Primus, Secundus, Quartus).", "s4h": "Krok 4: Zkontroluj svůj buff", "s4a": "Otevři správu lodí.", "s4b": "Podívej se vpravo nahoře na jmenný pruh své lodi: zelená ikona buffu (žlutý kruh).", "s4c": "Zelená ikona: buff aktivní. Můžeš mít 4 nebo 5 buffů.<br><b class=no>Žádná zelená ikona: žádný buff</b>. Vrať se ke kroku 3."}, "ro": {"sub": "Ghid: ce trebuie să faci înainte și în timpul evenimentului", "s1h": "Pasul 1: Maximizează artefactul Vulcan Ka'athyra", "s1a": "Atinge clădirea artefactelor.", "s1b": "Găsește Vulcan Ka'athyra.<br>Bară verde <b class=ok>MAX</b> și <b>Niv 12</b>: la maxim.<br>Orice altceva: <b class=no>nu e la maxim, îmbunătățește-l înainte de eveniment</b>.", "s2h": "Pasul 2: Mărește-ți bonusul", "s2a": "Învinge dușmani cu cel mult 5 niveluri sub nivelul tău Ops, în sistemele numite la fiecare eveniment.", "sys": "sistemele {n}", "s3h": "Pasul 3: Găsește dușmanii", "s3r": "Cerc galben = sistemul Stronghold.", "s3a": "Deschide harta galaxiei.", "s3b": "Mergi în sistemele facțiunii tale.", "s3c": "Învinge dușmanii din sistemele marcate cu un craniu, lângă Stronghold.", "sh": "Stronghold este {n}.", "hit": "Atacă {l}.", "hr": "Atacă sistemele Vor'thak cu craniu (afișate Primus, Secundus, Quartus).", "s4h": "Pasul 4: Verifică-ți bonusul", "s4a": "Deschide gestionarea navelor.", "s4b": "Uită-te în dreapta sus pe bara cu numele navei: pictograma verde a bonusului (cerc galben).", "s4c": "Pictogramă verde: bonus activ. Poți avea 4 sau 5 bonusuri.<br><b class=no>Fără pictogramă verde: fără bonus</b>. Întoarce-te la pasul 3."}, "el": {"sub": "Οδηγός: τι να κάνεις πριν και κατά τη διάρκεια του event", "s1h": "Βήμα 1: Μεγιστοποίησε το τεχνούργημα Vulcan Ka'athyra", "s1a": "Πάτα στο κτίριο των τεχνουργημάτων.", "s1b": "Βρες το Vulcan Ka'athyra.<br>Πράσινη μπάρα <b class=ok>MAX</b> και <b>Επ. 12</b>: στο μέγιστο.<br>Οτιδήποτε άλλο: <b class=no>δεν είναι στο μέγιστο, αναβάθμισέ το πριν το event</b>.", "s2h": "Βήμα 2: Αύξησε το buff σου", "s2a": "Νίκησε εχθρούς το πολύ 5 επίπεδα κάτω από το επίπεδο Ops σου, στα συστήματα που αναγράφονται σε κάθε event.", "sys": "συστήματα {n}", "s3h": "Βήμα 3: Βρες τους εχθρούς", "s3r": "Κίτρινος κύκλος = σύστημα Stronghold.", "s3a": "Άνοιξε τον χάρτη του γαλαξία.", "s3b": "Πήγαινε στα συστήματα της φατρίας σου.", "s3c": "Νίκησε εχθρούς στα συστήματα με κρανίο, δίπλα στο Stronghold.", "sh": "Το Stronghold είναι {n}.", "hit": "Επίθεση: {l}.", "hr": "Επίθεση στα συστήματα Vor'thak με κρανίο (εμφανίζονται Primus, Secundus, Quartus).", "s4h": "Βήμα 4: Έλεγξε το buff σου", "s4a": "Άνοιξε τη διαχείριση πλοίων.", "s4b": "Κοίτα πάνω δεξιά στη γραμμή ονόματος του πλοίου σου για το πράσινο εικονίδιο buff (κίτρινος κύκλος).", "s4c": "Πράσινο εικονίδιο: το buff είναι ενεργό. Μπορείς να έχεις 4 ή 5 buffs.<br><b class=no>Χωρίς πράσινο εικονίδιο: χωρίς buff</b>. Γύρνα στο βήμα 3."}, "hu": {"sub": "Útmutató: mit tegyél az esemény előtt és közben", "s1h": "1. lépés: Maximalizáld a Vulcan Ka'athyra műtárgyat", "s1a": "Koppints a műtárgyak épületére.", "s1b": "Keresd meg a Vulcan Ka'athyrát.<br>Zöld <b class=ok>MAX</b> sáv és <b>12. szint</b>: maximumon van.<br>Bármi más: <b class=no>nincs maximumon, fejleszd az esemény előtt</b>.", "s2h": "2. lépés: Növeld a buffodat", "s2a": "Győzd le az ellenségeket, akik legfeljebb 5 szinttel vannak az Ops-szinted alatt, az egyes eseményeknél megnevezett rendszerekben.", "sys": "{n} rendszerek", "s3h": "3. lépés: Keresd meg az ellenségeket", "s3r": "Sárga gyűrű = Stronghold rendszer.", "s3a": "Nyisd meg a galaxistérképet.", "s3b": "Menj a frakciód rendszereibe.", "s3c": "Győzd le az ellenségeket a koponyával jelölt rendszerekben, a Stronghold mellett.", "sh": "A Stronghold: {n}.", "hit": "Támadd: {l}.", "hr": "Támadd a koponyával jelölt Vor'thak rendszereket (Primus, Secundus, Quartus látható).", "s4h": "4. lépés: Ellenőrizd a buffodat", "s4a": "Nyisd meg a hajókezelést.", "s4b": "Nézd meg a hajód névsávjának jobb felső sarkát: zöld buff ikon (sárga gyűrű).", "s4c": "Zöld ikon: a buff aktív. 4 vagy 5 buffod lehet.<br><b class=no>Nincs zöld ikon: nincs buff</b>. Vissza a 3. lépéshez."}};
+const $=id=>document.getElementById(id);
+const sel=$("lang");
+let blocks=[],CODE=null,NAME="",editing=false,cur=null,imgData=null;
+try{CODE=sessionStorage.getItem("gc");NAME=localStorage.getItem("gn")||""}catch(e){}
+editing=!!CODE;
+async function api(path,opt){
+  const r=await fetch(API+path,Object.assign({headers:{apikey:KEY,"Content-Type":"application/json"}},opt));
+  const t=await r.text();let j=null;try{j=t?JSON.parse(t):null}catch(e){}
+  if(!r.ok)throw new Error((j&&j.message)||"Request failed");
+  return j;
+}
+const rpc=(n,a)=>api("/rpc/"+n,{method:"POST",body:JSON.stringify(a)});
+const esc=s=>s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+function mk(s){
+  return esc(s).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/\+\+(.+?)\+\+/g,"<b class=ok>$1</b>").replace(/!!(.+?)!!/g,"<b class=no>$1</b>").replace(/\n/g,"<br>");
+}
+function lang(){return sel.value}
+function html(b){
+  const c=lang(),d=D[c]||D.en,e=D.en,g=k=>d[k]||e[k];
+  if(b.tkey&&b.body===b.orig){
+    const p=b.tkey.split("|");
+    if(p.length===1)return g(b.tkey);
+    const [t,f,s,l]=p;
+    return t==="ev"?esc(f)+": "+g("sys").replace("{n}",esc(s))
+      :esc(f)+": "+g("sh").replace("{n}",esc(s))+"<br>"+(t==="sr"?g("hr"):g("hit").replace("{l}",esc(l)));
+  }
+  return mk(b.body);
+}
+function render(){
+  document.documentElement.lang=lang()==="nb"?"nb":lang();
+  document.body.classList.toggle("edit",editing);
+  $("login").textContent=editing?"Exit editing":"Edit this guide";
+  let h="";
+  const addBtn=i=>`<button class="add" data-add="${i}">＋ Add here</button>`;
+  h+=addBtn(-1);
+  blocks.forEach((b,i)=>{
+    let inner="";
+    if(b.kind==="title")inner=`<h2>${html(b)}</h2>`;
+    else if(b.kind==="note")inner=`<p class="note">${html(b)}</p>`;
+    else if(b.kind==="text")inner=`<p class="txt">${html(b)}</p>`;
+    else{
+      const src=b.img?(b.img.startsWith("data:")?b.img:esc(b.img)):"";
+      inner=`<figure><img src="${src}" alt="" loading="lazy">${b.body||b.tkey?`<figcaption>${html(b)}</figcaption>`:""}</figure>`;
+    }
+    h+=`<div class="blk">${inner}<div class="tools"><button data-up="${i}">▲</button><button data-dn="${i}">▼</button><button data-ed="${i}">Edit</button><button class="del" data-del="${i}">Delete</button></div></div>${addBtn(i)}`;
+  });
+  if(editing)h+=`<p><button id="hist">History / undo</button></p>`;
+  $("out").innerHTML=h;
+}
+async function load(){
+  try{
+    blocks=await api("/guide_blocks?select=*&order=pos.asc");
+    render();
+  }catch(e){$("out").innerHTML='<p class="no">Could not load the guide. Try again later.</p>'}
+}
+function posBetween(a,b){
+  if(a==null&&b==null)return 10;
+  if(a==null)return b-10;
+  if(b==null)return a+10;
+  return (a+b)/2;
+}
+async function act(f){
+  try{await f();await load()}catch(e){
+    if(/Wrong edit code/.test(e.message)){CODE=null;editing=false;try{sessionStorage.removeItem("gc")}catch(_){}}
+    alert(e.message);await load();
+  }
+}
+$("out").addEventListener("click",ev=>{
+  const t=ev.target.closest("button");if(!t)return;
+  const d=t.dataset;
+  if(d.add!==undefined)return openEdit(null,+d.add);
+  if(d.ed!==undefined)return openEdit(blocks[+d.ed]);
+  if(d.up!==undefined||d.dn!==undefined){
+    const i=+(d.up??d.dn),up=d.up!==undefined,j=up?i-1:i+1;
+    if(j<0||j>=blocks.length)return;
+    const lo=Math.min(i,j),hi=Math.max(i,j);
+    const np=up?posBetween(blocks[i-2]?.pos,blocks[i-1].pos):posBetween(blocks[i+1].pos,blocks[i+2]?.pos);
+    return act(()=>rpc("guide_move",{p_code:CODE,p_editor:NAME,p_id:blocks[i].id,p_pos:np}));
+  }
+  if(d.del!==undefined){
+    if(!t.classList.contains("arm")){t.classList.add("arm");t.textContent="Tap again to delete";setTimeout(()=>{t.classList.remove("arm");t.textContent="Delete"},3000);return}
+    return act(()=>rpc("guide_delete",{p_code:CODE,p_editor:NAME,p_id:blocks[+d.del].id}));
+  }
+  if(t.id==="hist")return showHist();
+});
+let addAfter=-1;
+function syncKind(){
+  const k=$("kd").value,img=k==="image";
+  $("iw").hidden=!img;
+  $("bl").textContent=img?"Caption (optional)":"Text";
+}
+$("kd").onchange=syncKind;
+function openEdit(b,after){
+  cur=b;imgData=null;$("ee").textContent="";$("prev").hidden=true;$("fi").value="";
+  if(b){
+    $("kw").hidden=true;$("kd").value=b.kind;$("bd").value=b.body;
+    if(b.kind==="image"&&b.img){imgData=b.img;$("prev").src=b.img.startsWith("data:")?b.img:b.img;$("prev").hidden=false}
+  }else{$("kw").hidden=false;$("kd").value="text";$("bd").value="";addAfter=after}
+  syncKind();$("de").showModal();
+}
+$("ec").onclick=()=>$("de").close();
+function shrink(file){
+  return new Promise((res,rej)=>{
+    const im=new Image(),u=URL.createObjectURL(file);
+    im.onload=()=>{
+      let w=Math.min(1000,im.width),h=Math.round(im.height*w/im.width),q=.8,out;
+      for(let n=0;n<8;n++){
+        const c=document.createElement("canvas");c.width=w;c.height=h;
+        const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,w,h);x.drawImage(im,0,0,w,h);
+        out=c.toDataURL("image/jpeg",q);
+        if(out.length<430000)break;
+        q=Math.max(.5,q-.1);if(q<=.5){w=Math.round(w*.8);h=Math.round(h*.8)}
+      }
+      URL.revokeObjectURL(u);
+      out.length<590000?res(out):rej(new Error("Image too big"));
+    };
+    im.onerror=()=>rej(new Error("Could not read that image"));
+    im.src=u;
+  });
+}
+$("fi").onchange=async()=>{
+  const f=$("fi").files[0];if(!f)return;
+  try{imgData=await shrink(f);$("prev").src=imgData;$("prev").hidden=false;$("ee").textContent=""}
+  catch(e){$("ee").textContent=e.message}
+};
+$("fe").onsubmit=async ev=>{
+  ev.preventDefault();
+  const kind=cur?cur.kind:$("kd").value,body=$("bd").value.trim();
+  if(kind==="image"&&!imgData)return $("ee").textContent="Choose a screenshot first.";
+  if(kind!=="image"&&!body)return $("ee").textContent="Type something first.";
+  let pos=null;
+  if(!cur)pos=posBetween(blocks[addAfter]?.pos,blocks[addAfter+1]?.pos);
+  $("de").close();
+  act(()=>rpc("guide_save",{p_code:CODE,p_editor:NAME,p_id:cur?cur.id:null,p_pos:pos,p_kind:kind,p_body:body,p_img:kind==="image"?imgData:null}));
+};
+$("login").onclick=()=>{
+  if(editing){editing=false;CODE=null;try{sessionStorage.removeItem("gc")}catch(e){}render();return}
+  $("nm").value=NAME;$("cd").value="";$("le").textContent="";$("dl").showModal();
+};
+$("lc").onclick=()=>$("dl").close();
+$("fl").onsubmit=async ev=>{
+  ev.preventDefault();
+  const n=$("nm").value.trim(),c=$("cd").value.trim();
+  if(!n||!c)return $("le").textContent="Enter your name and the code.";
+  try{
+    await rpc("guide_login",{p_code:c});
+    CODE=c;NAME=n;editing=true;
+    try{sessionStorage.setItem("gc",c);localStorage.setItem("gn",n)}catch(e){}
+    $("dl").close();render();
+  }catch(e){$("le").textContent=/Wrong/.test(e.message)?"Wrong code.":e.message}
+};
+async function showHist(){
+  $("hl").innerHTML="<p>Loading…</p>";$("dh").showModal();
+  try{
+    const r=await rpc("guide_history",{p_code:CODE,p_limit:40});
+    $("hl").innerHTML=r.length?r.map(x=>{
+      const p=x.preview,lbl=p?esc((p.kind==="image"?"[screenshot] ":"")+String(p.body||"").slice(0,50)):"";
+      return `<div class="h"><span>${new Date(x.at).toLocaleString()}<br>${esc(x.editor||"")}: ${esc(x.action)} ${lbl}</span>${p?`<button data-r="${x.id}">Restore</button>`:""}</div>`;
+    }).join(""):"<p>No changes yet.</p>";
+  }catch(e){$("hl").innerHTML='<p class="no">'+esc(e.message)+"</p>"}
+}
+$("hl").onclick=async ev=>{
+  const b=ev.target.closest("button[data-r]");if(!b)return;
+  $("dh").close();
+  act(()=>rpc("guide_restore",{p_code:CODE,p_editor:NAME,p_hist_id:+b.dataset.r}));
+};
+$("hc").onclick=()=>$("dh").close();
+function pick(){
+  let c=null;try{c=localStorage.getItem("lang")}catch(e){}
+  if(!c||!D[c]){
+    c="en";
+    for(const l of (navigator.languages||[navigator.language||"en"])){
+      let p=String(l).slice(0,2).toLowerCase();if(p==="no"||p==="nn")p="nb";
+      if(D[p]){c=p;break}
+    }
+  }
+  return c;
+}
+sel.onchange=()=>{try{localStorage.setItem("lang",sel.value)}catch(e){}render()};
+sel.value=pick();
+load();
+</script>
 </body>
 </html>
