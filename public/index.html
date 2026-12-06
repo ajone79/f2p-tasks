@@ -30,6 +30,17 @@ figcaption{margin-top:6px;font-weight:600}
 .prev .bar{display:none}
 .ev{display:block;background:#161b22;border:1px solid #30363d;border-radius:12px;padding:18px 16px;margin:10px 0;color:#e6edf3;text-decoration:none;font-size:1.1rem;font-weight:600}
 .back{display:inline-block;margin:10px 0;color:#58a6ff;text-decoration:none}
+#kt{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#kt button{padding:14px 8px;font-weight:600;border-width:2px}
+#kt button b{display:block;font-size:1.6rem;margin-bottom:2px}
+#kt button.on{border-color:#238636;background:#12261a}
+.step{display:flex;gap:12px;align-items:flex-start;margin:0 0 14px}
+.step .n{flex:none;width:30px;height:30px;line-height:30px;text-align:center;border-radius:50%;background:#238636;font-weight:700}
+.step p{margin:3px 0 0;font-size:1.05rem}
+figure{background:#161b22;border:1px solid #30363d;border-radius:12px;padding:8px}
+figure img{border:0}
+figcaption{padding:6px 4px 2px}
+h2{box-shadow:0 2px 8px #0006}
 .del.arm{background:#da3633}
 .bar{position:fixed;left:0;right:0;bottom:0;background:#161b22;border-top:1px solid #30363d;padding:10px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
 .bar button.pri{background:#238636}
@@ -61,7 +72,7 @@ dialog textarea{min-height:110px}
 </form></dialog>
 
 <dialog id="de"><form method="dialog" id="fe">
-<div id="kw"><label>Type</label><select id="kd"><option value="text">Text</option><option value="title">Title</option><option value="note">Small grey note</option><option value="image">Screenshot</option></select></div>
+<div id="kw"><label>What do you want to add?</label><input type="hidden" id="kd" value="text"><div id="kt"><button type="button" data-k="text"><b>📝</b>Step text</button><button type="button" data-k="image"><b>📷</b>Screenshot</button><button type="button" data-k="title"><b>🔷</b>Step title</button><button type="button" data-k="note"><b>💬</b>Grey note</button></div></div>
 <div id="iw"><label>Screenshot</label><input id="fi" type="file" accept="image/*"><img id="prev" alt="" hidden></div>
 <label id="bl">Text</label><textarea id="bd" maxlength="2000"></textarea>
 <div class="hint">**bold** &nbsp; ++green++ &nbsp; !!red!!</div>
@@ -119,11 +130,13 @@ function render(){
   h='<a class="back" href="#">← All events</a>';
   const addBtn=i=>`<button class="add" data-add="${i}">＋ Add here</button>`;
   h+=addBtn(-1);
+  let sn=0;
   blocks.forEach((b,i)=>{
     let inner="";
+    if(b.kind==="title")sn=0;
     if(b.kind==="title")inner=`<h2>${html(b)}</h2>`;
     else if(b.kind==="note")inner=`<p class="note">${html(b)}</p>`;
-    else if(b.kind==="text")inner=`<p class="txt">${html(b)}</p>`;
+    else if(b.kind==="text"){sn++;inner=`<div class="step"><span class="n">${sn}</span><p>${html(b)}</p></div>`}
     else{
       const src=b.img?(b.img.startsWith("data:")?b.img:esc(b.img)):"";
       inner=`<figure><img src="${src}" alt="" loading="lazy">${b.body||b.tkey?`<figcaption>${html(b)}</figcaption>`:""}</figure>`;
@@ -196,14 +209,19 @@ function syncKind(){
   $("iw").hidden=!img;
   $("bl").textContent=img?"Caption (optional)":"Text";
 }
-$("kd").onchange=syncKind;
+function setKind(k){
+  $("kd").value=k;
+  document.querySelectorAll("#kt button").forEach(x=>x.classList.toggle("on",x.dataset.k===k));
+  syncKind();
+}
+$("kt").onclick=e=>{const b=e.target.closest("button");if(!b)return;setKind(b.dataset.k);if(b.dataset.k==="image")$("fi").click()};
 function openEdit(b,after){
   cur=b;imgData=null;$("ee").textContent="";$("prev").hidden=true;$("fi").value="";
   if(b){
     $("kw").hidden=true;$("kd").value=b.kind;$("bd").value=b.body;
     if(b.kind==="image"&&b.img){imgData=b.img;$("prev").src=b.img.startsWith("data:")?b.img:b.img;$("prev").hidden=false}
-  }else{$("kw").hidden=false;$("kd").value="text";$("bd").value="";addAfter=after}
-  syncKind();$("de").showModal();
+  }else{$("kw").hidden=false;$("bd").value="";addAfter=after}
+  setKind(b?b.kind:"text");$("de").showModal();
 }
 $("ec").onclick=()=>$("de").close();
 function shrink(file){
